@@ -60,6 +60,10 @@ export const ko = {
   capture_preparing: "카메라 준비 중…",
   stop_button: "중단",
 
+  // 게임 안내 (docs/05 — 순응도용, 경쟁 요소 없음)
+  game_open: "벌리기",
+  game_close: "다물기",
+
   // 동작 후 질문 (docs/03 기준 3) — ⚠ 임시 표현
   familiar_title: "방금 입을 크게 벌렸을 때",
   familiar_q: "평소 경험하던 것과 같은 통증이 느껴졌나요?",

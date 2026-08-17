@@ -17,7 +17,7 @@ status column as pending even when the code is done.
 | 2 | Quality gate | 6 states, priority, hysteresis — all unit-tested; recording only from `GOOD`; **[device]** blink/delegate FPS measured | ☑ **code done 2026-08-18** — gate fully unit-tested (priority·hysteresis·dwell·drift·blink·counting·determinism); **[device] pending**: blendshape FPS measurement, guidance stability on a phone |
 | 3 | Motion measurement | Cycle segmentation + all features; synthetic-signal tests; determinism test; golden fixtures | ☑ **done 2026-08-18** — 5-cycle segmentation, full feature set, One Euro, replay CLI with threshold sweep, golden fixture (5 cycles / 1 invalid by design) |
 | 4 | Symptom screening | Gate with UNKNOWN, 4 states + INCONCLUSIVE; invariants proven exhaustively by test | ☑ **done 2026-08-18** — engine invariants proven over the full combination space; flow (onboarding→questionnaire→safety→capture→familiar-pain→result) built; safety warning + camera-fail paths verified in browser. **Open**: final DC/TMD Korean wording (clinical) |
-| 5 | Game UX | Center line, gauge, rhythm, character; target/judging math unit-tested; **[users]** completion-rate A/B | ☐ not started |
+| 5 | Game UX | Center line, gauge, rhythm, character; target/judging math unit-tested; **[users]** completion-rate A/B | ☑ **code done 2026-08-18** — pacing rhythm + capped gauge on the capture screen; overshoot-neutrality proven by test; **[users] pending**: completion-rate A/B, feature-distribution check |
 | 6 | Clinical pilot | **[users]** App results compared against clinical DC/TMD | ☐ not started — separate clinical track |
 
 ## Phase 0 — Scaffold

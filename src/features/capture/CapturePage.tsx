@@ -15,11 +15,12 @@ import {
   type QualityGateConfig,
   type QualityState,
 } from "../../core/quality";
-import { interOcularDistance, median } from "../../core/kinematics";
+import { interOcularDistance, median, toAnatomical } from "../../core/kinematics";
 import type { Recording } from "../../core/kinematics";
 import { ko } from "../../strings/ko";
 import { createCameraController, type CameraState } from "../../platform/camera";
 import { createLandmarker, type Landmarker } from "../../platform/landmarker";
+import { gaugeProgress, rhythmCue } from "../game/math";
 
 type Stage = "preparing" | "calibration" | "neutral" | "cycles" | "maxOpening";
 
@@ -46,6 +47,9 @@ export default function CapturePage(props: {
   const [stage, setStage] = useState<Stage>("preparing");
   const [guidance, setGuidance] = useState<string>(ko.capture_preparing);
   const [progress, setProgress] = useState(0);
+  // Game layer (docs/05): display-only pacing + gauge; never feeds feature computation.
+  const [game, setGame] = useState<{ gauge: number; cue: string }>({ gauge: 0, cue: "" });
+  const baselineRef = useRef<number | null>(null);
 
   const stageRef = useRef<Stage>("preparing");
   const stageStartRef = useRef(0);
@@ -100,7 +104,11 @@ export default function CapturePage(props: {
             } else if (st === "neutral") {
               const faces = framesRef.current.neutral.filter((f) => f.faceDetected);
               if (faces.length > 0) {
-                gateConfig.scaleReference = median(faces.map((f) => interOcularDistance(f.points)));
+                const scaleRef = median(faces.map((f) => interOcularDistance(f.points)));
+                gateConfig.scaleReference = scaleRef;
+                baselineRef.current = median(
+                  faces.map((f) => toAnatomical(f.points, scaleRef).openingLip),
+                );
               }
               advance("cycles", tMs);
             } else if (st === "cycles") {
@@ -120,6 +128,19 @@ export default function CapturePage(props: {
               return;
             }
           }
+        }
+        // Game overlay values (display only). Gauge caps at the comfortable range — overshoot
+        // shows a full bar and nothing else (docs/05: overshoot is neutral).
+        const st2 = stageRef.current;
+        if ((st2 === "cycles" || st2 === "maxOpening") && sample.faceDetected && gateConfig.scaleReference && baselineRef.current !== null) {
+          const a = toAnatomical(sample.points, gateConfig.scaleReference);
+          const gauge = gaugeProgress(a.openingLip, baselineRef.current);
+          let cue = "";
+          if (st2 === "cycles") {
+            const c = rhythmCue(tMs - stageStartRef.current, STAGE_MS.cycles / 5, 5);
+            cue = c.done ? "" : `${c.rep}/5 ${c.action === "OPEN" ? ko.game_open : ko.game_close}`;
+          }
+          setGame({ gauge, cue });
         }
         setGuidance(qState === "GOOD" ? stageLabel(stageRef.current) : qualityGuidance(qState));
       });
@@ -171,6 +192,18 @@ export default function CapturePage(props: {
               background: "#ffeb3b",
             }}
           />
+        )}
+        {(stage === "cycles" || stage === "maxOpening") && (
+          <>
+            {game.cue && (
+              <div style={{ position: "absolute", top: 12, left: 0, right: 0, textAlign: "center", color: "#fff", fontSize: 28, fontWeight: 700, textShadow: "0 1px 4px #000" }}>
+                {game.cue}
+              </div>
+            )}
+            <div style={{ position: "absolute", right: 10, top: "15%", bottom: "15%", width: 14, background: "rgba(255,255,255,0.25)", borderRadius: 7 }}>
+              <div style={{ position: "absolute", bottom: 0, width: "100%", height: `${game.gauge * 100}%`, background: "#4fc3f7", borderRadius: 7 }} />
+            </div>
+          </>
         )}
         <div style={{ position: "absolute", left: 0, bottom: 0, height: 6, width: `${progress * 100}%`, background: "#4caf50" }} />
       </div>
