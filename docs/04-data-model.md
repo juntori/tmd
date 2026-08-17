@@ -26,7 +26,7 @@ QuestionnaireResponse
 
 QualitySummary
   sessionId, medianFps, framesTotal, framesGood,
-  droppedByReason{LOOK_CENTER|HEAD_TILT|LOW_LIGHT|FACE_LOST}, calibrationOk
+  droppedByReason{FACE_LOST|LOW_LIGHT|TRACKING_UNSTABLE|HEAD_TILT|LOOK_CENTER}, calibrationOk
 
 CycleFeature
   sessionId, cycleIndex, valid, invalidReason,
