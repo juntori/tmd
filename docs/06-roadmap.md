@@ -12,7 +12,7 @@ status column as pending even when the code is done.
 
 | Phase | Deliverable | Exit condition | Status |
 |---|---|---|---|
-| 0 | Web project scaffold | Build + tests + core purity check pass; boundary enforced | ☐ not started |
+| 0 | Web project scaffold | Build + tests + core purity check pass; boundary enforced | ☑ **done 2026-08-18** — fence proven by negative test |
 | 1 | Camera + mesh demo | 478 points + mesh + head axes + FPS overlay; transform math unit-tested; **[device]** mesh glued on a real face | ☐ not started |
 | 2 | Quality gate | 6 states, priority, hysteresis — all unit-tested; recording only from `GOOD`; **[device]** blink/delegate FPS measured | ☐ not started |
 | 3 | Motion measurement | Cycle segmentation + all features; synthetic-signal tests; determinism test; golden fixtures | ☐ not started |

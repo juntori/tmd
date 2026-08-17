@@ -1,0 +1,33 @@
+{
+  "name": "mtmd-screen",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Myogenous TMD risk screening web MVP — questionnaire + camera-based jaw motion analysis. Not a diagnostic device.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:core": "tsc --noEmit -p tsconfig.core.json",
+    "lint": "eslint src tools",
+    "replay": "node tools/replay/replay.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.0.1",
+    "idb": "8.0.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "@vitejs/plugin-react": "6.0.5",
+    "eslint": "10.8.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.67.0",
+    "vite": "8.2.1",
+    "vitest": "4.1.10"
+  }
+}

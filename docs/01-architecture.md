@@ -103,13 +103,13 @@ pseudonymous participant tokens). Do not build before Phase 6 planning.
 - Browser support baseline: recent Chrome/Edge on Android, **Safari iOS 16.4+** (WASM SIMD), desktop
   Chrome for development. Record measured results per browser in `docs/07-testing.md`.
 
-## Open decisions — confirm before Phase 0
+## Open decisions — resolved at Phase 0 (2026-08-18) unless noted
 
-| Decision | Proposed default | Note |
+| Decision | Adopted | Note |
 |---|---|---|
-| Package name | `mtmd-screen` | Placeholder; needs the real product name |
-| App display name | MTMD-Screen | Korean display name still needed |
+| Package name | `mtmd-screen` | Working name; final product name can rename before release |
+| App display name | MTMD-Screen | Korean display name still wanted — **open**, user's call |
 | Default locale | Korean only (`src/strings/ko.ts`); en later | Primary market is Korea |
 | Min performance target | mid-range phone browser, ≥15 FPS analysis | Drives the browser matrix in `docs/07-testing.md` |
-| Model file in VCS | commit `face_landmarker.task` (~4 MB) directly | Small enough for plain git; revisit only if the repo strategy changes |
-| Hosting | undecided — static hosting suffices (no server in MVP) | Needs HTTPS for camera; decide before any pilot |
+| Model file in VCS | commit `face_landmarker.task` (~4 MB) directly | Lands in Phase 1 with its SHA-256 pin |
+| Hosting | **open** — static hosting suffices (no server in MVP) | Needs HTTPS for camera; decide before any pilot |
