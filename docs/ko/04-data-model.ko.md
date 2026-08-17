@@ -14,12 +14,12 @@
 
 로컬 우선: 사용자가 연구 참여에 동의하지 않는 한 어떤 것도 기기를 떠나지 않습니다.
 
-## Room 엔티티 (최종 DDL이 아니라 형태)
+## IndexedDB 엔티티 (최종 스키마가 아니라 형태)
 
 ```
 Session
   id, startedAt, completedAt, algorithmVersion, modelVersion,
-  appVersion, deviceModel, osVersion, resultState, consentResearch
+  appVersion, deviceInfo (user agent·화면·브라우저), resultState, consentResearch
 
 QuestionnaireResponse
   sessionId, recentPain, painModifiedByJawUse, familiarPainOnOpening,
@@ -55,7 +55,7 @@ MaxOpeningTrial
 
 ## 내보내기
 
-`feature/devtools`와 연구 경로가 같은 구조를 씁니다:
+`src/features/devtools`와 연구 경로가 같은 구조를 씁니다:
 
 - **JSON** — 세션당 객체 하나: 세션 메타, 품질 요약, 문진, 사이클, 특징 벡터, 결과.
   이것이 골든 영상 회귀 테스트의 픽스처 형식입니다(`docs/ko/07-testing.ko.md`).

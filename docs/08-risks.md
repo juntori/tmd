@@ -7,8 +7,18 @@
 | Head movement | Head rotation is read as jaw deviation and overestimates it | Facial transformation matrix + the quality gate; cross-check against stable reference points |
 | Device differences | Focal length, frame rate, and lens distortion vary | Normalization, device metadata on every record, per-device testing |
 | User effort varies | Maximum opening and speed differ run to run and person to person | Guided rhythm, comfortable range only, 5 repetitions, report repeatability |
-| Landmark Preview API | The model and its indices can change between versions | Pin the dependency and model file exactly; golden-video regression on every `modelVersion` bump |
+| Landmark library/model drift | The model and its indices can change between versions | Pin the dependency and model file exactly; golden-fixture regression on every `modelVersion` bump |
 | Game distorts measurement | Users overshoot to hit a target | Bound the test range, minimize scoring competition, A/B feature distributions in Phase 5 |
+
+## Web-platform risks (added with the 2026-08-18 platform revision)
+
+| Risk | Problem | Mitigation |
+|---|---|---|
+| Browser performance variance | WASM/WebGL speed differs widely; iOS Safari is the floor | GPU delegate with CPU fallback; FPS recorded per session; 15 FPS acceptance measured on the browser matrix |
+| Camera control is coarse | No exposure/focus control via getUserMedia; auto-exposure shifts luminance mid-test | Quality gate reacts (`LOW_LIGHT` hysteresis); resolution requested via constraints; behaviour recorded per device |
+| Storage eviction | Browsers may evict IndexedDB under storage pressure | Request `navigator.storage.persist()`; export/download path for research data; sessions are small (features only) |
+| Tab backgrounding | Frame callbacks throttle or stop in background tabs | Capture screens detect visibility change, pause the protocol cleanly, and invalidate the interrupted cycle |
+| iOS Safari quirks | getUserMedia constraints, WASM SIMD floor (16.4+), autoplay policies | Explicit browser baseline; test on real iPhone before pilot; video element `playsinline` |
 
 ## Additional risks worth tracking
 

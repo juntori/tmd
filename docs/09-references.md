@@ -24,12 +24,12 @@ Citation keys used throughout the docs. Sourced from the original specification
 
 ## Technical
 
-- **[T1]** Android Developers. *Kotlin and Android / Kotlin-first approach.*
-- **[T2]** Android Developers. *CameraX overview, Image analysis, Transform output.*
-- **[T3]** Google AI Edge. *MediaPipe Face Landmarker for Android* — 478 landmarks, blendshapes,
-  transformation matrices, `LIVE_STREAM`.
-- **[T4]** Android Developers. *Compose UI Architecture and Guide to App Architecture.*
-- **[T5]** Spring. *Spring Boot 4.1.0 project page and system requirements* (Java 17+).
+- **[T1]** *(retired — Android Kotlin reference; platform revised to web 2026-08-18)*
+- **[T2]** MDN. *MediaDevices.getUserMedia, secure contexts, HTMLVideoElement.requestVideoFrameCallback.*
+- **[T3]** Google AI Edge. *MediaPipe Face Landmarker for **Web/JS*** — same 478 landmarks, blendshapes,
+  transformation matrices; WASM runtime with GPU/CPU delegate.
+- **[T4]** *(retired — Compose/Android architecture reference; platform revised to web 2026-08-18)*
+- **[T5]** Spring. *Spring Boot 4.1.0 project page and system requirements* (Java 17+). Optional server only.
 
 ## Assets
 

@@ -1,12 +1,16 @@
-# MTMD-Screen — 근육성 TMD 위험 선별 (Android MVP)
+# MTMD-Screen — 근육성 TMD 위험 선별 (웹 MVP)
 
 > 이 파일은 **사람이 확인하기 위한 한국어 번역본**입니다. Claude는 `CLAUDE.md`(영문)를 읽습니다.
 > 내용이 다를 경우 **영문이 기준**입니다.
 
-**증상 문진**과 **카메라 기반 하악 운동 분석**을 결합해 근육성 TMD와 관련된 통증 패턴을 선별하는 Android 앱.
+**증상 문진**과 **카메라 기반 하악 운동 분석**을 결합해 근육성 TMD와 관련된 통증 패턴을 선별하는 웹 앱.
 **진단 기기가 아니라 위험 선별·연구 데이터 수집 도구**입니다.
 
+모바일·데스크톱 브라우저에서 동작합니다. **네이티브 Android/iOS 앱은 보류 — 추후 별도 논의**
+(플랫폼 결정 2026-08-18 수정, `docs/ko/01-architecture.ko.md` 참조).
+
 요구사항 원본: `근육성_TMD_위험선별_MVP_개발명세서.docx` (텍스트 추출본: `docs/source/original-spec.ko.md`).
+명세는 Android 네이티브를 전제했으나, 임상 내용은 유효하고 플랫폼 선택만 수정되었습니다.
 
 ## 무엇보다 우선하는 4가지 규칙
 
@@ -21,35 +25,40 @@
 
 ## 기술 스택 (확정 — 바꾸려면 `docs/ko/01-architecture.ko.md`를 먼저 수정)
 
-Kotlin · Jetpack Compose · CameraX · MediaPipe Tasks Vision (Face Landmarker) · Room + DataStore · MVVM + UDF
-이후 선택: Java 21 + Spring Boot · PostgreSQL. 게임 엔진 미사용 — Compose Canvas만 사용.
+TypeScript (strict) · React · Vite · MediaPipe Tasks Vision **Web** (Face Landmarker) ·
+getUserMedia + Canvas 오버레이 · IndexedDB (idb) · Vitest
+이후 선택: Java 21 + Spring Boot · PostgreSQL. 게임 엔진 미사용 — Canvas만 사용.
 
 ## 모듈 구조
 
 ```
-app/
-  feature/  onboarding · questionnaire · capture · game · result · devtools
-  core/     camera · landmark · quality · kinematics · screening · data · designsystem
+src/
+  core/      types · quality · kinematics · screening   ← 순수 TS, 레이어 규칙 참조
+  platform/  camera · landmarker · storage · luminance   ← 브라우저 API는 여기에만
+  features/  onboarding · questionnaire · capture · game · result · devtools
+  strings/   ko.ts — 모든 사용자 노출 문구
+tools/replay/  Node CLI: 랜드마크 스트림 → 특징 JSON. 동일한 core 모듈 사용
 ```
 
-**레이어 규칙 (타협 불가):** `core/kinematics`와 `core/screening`은 **순수 Kotlin/JVM —
-`android.*`나 MediaPipe를 import하지 않는다.** 단순 데이터 클래스만 주고받는다.
-이래야 알고리즘을 기기 없이 단위 테스트하고 재현할 수 있다. Android 종속 코드는
-`core/camera`, `core/landmark`, `core/quality`에만 둔다.
+**레이어 규칙 (타협 불가):** `src/core/**`는 **순수 TypeScript — DOM 없음, 브라우저 API 없음,
+`@mediapipe` import 없음.** DOM 제외 tsconfig(`tsconfig.core.json`, `lib: ["ES2022"]`)로 컴파일되어
+`document`/`window` 참조가 빌드 오류가 되고, Vitest는 Node 환경에서 테스트합니다. 이것이 알고리즘을
+브라우저 밖에서 재현 가능하게 만듭니다. 브라우저 종속 코드는 전부 `src/platform/`에 둡니다.
 
-의존 방향: `feature/*` → `core/*`. `core/*`는 절대 `feature/*`를 참조하지 않는다.
+의존 방향: `features → platform → core`, `features → core`. `core`는 위 계층을 절대 import하지 않는다.
 
 ## 명령어
 
-아직 프로젝트 스캐폴딩 전 — `docs/ko/06-roadmap.ko.md`의 Phase 0 참조.
-스캐폴딩 후: `./gradlew assembleDebug` · `./gradlew test` · `./gradlew connectedAndroidTest` · `./gradlew lint`
+`npm run dev` · `npm test` (Vitest) · `npm run build` (tsc + vite build) ·
+`npm run check:core` (src/core의 DOM 제외 컴파일) · `npm run replay -- <픽스처>` (오프라인 재분석)
 
 ## 컨벤션
 
 - 코드, 식별자, 주석, 문서 파일명: **영어**. 커밋 메시지: **한국어**.
-- 사용자 노출 문구: **한국어**, `strings.xml`에 작성. Composable에 문자열을 직접 박지 않는다.
-- 저장되는 모든 결과에 포함: `algorithmVersion`, `modelVersion`, `deviceModel`, `medianFps`, `qualityScore`.
+- 사용자 노출 문구: **한국어**, 전부 `src/strings/ko.ts`에. 컴포넌트에 문자열을 직접 박지 않는다.
+- 저장되는 모든 결과에 포함: `algorithmVersion`, `modelVersion`, `deviceInfo`, `medianFps`, `qualityScore`.
 - 잠정 임계값 상수는 한 곳에 모으고 `// PROVISIONAL` 주석과 보정 근거를 함께 남긴다.
+- 의존성 버전은 정확히 고정(`save-exact`). MediaPipe 모델 파일은 버전 고정 + 체크섬.
 
 ## 어디를 봐야 하나
 
@@ -57,12 +66,12 @@ app/
 |---|---|
 | 제품 범위, 4상태 출력, 결과 문구 규칙, 중단 조건 | `docs/ko/00-product.ko.md` |
 | 스택 선정 근거, 모듈, 레이어 경계, 미결정 사항 | `docs/ko/01-architecture.ko.md` |
-| CameraX↔MediaPipe 연결, 좌표 변환, 랜드마크 인덱스, 품질 상태 | `docs/ko/02-vision-pipeline.ko.md` |
+| 카메라↔MediaPipe 연결, 좌표 변환, 랜드마크 인덱스, 품질 상태 | `docs/ko/02-vision-pipeline.ko.md` |
 | 특징 계산식, 사이클 분리, 증상 게이트, 4상태 규칙 | `docs/ko/03-features-screening.ko.md` |
-| Room 엔티티, FeatureVector 스키마, 내보내기, 프라이버시 기본값 | `docs/ko/04-data-model.ko.md` |
+| IndexedDB 엔티티, FeatureVector 스키마, 내보내기, 프라이버시 기본값 | `docs/ko/04-data-model.ko.md` |
 | 화면 흐름, 검사 프로토콜 타이밍, 미니게임, 에셋·라이선스 | `docs/ko/05-ux-assets.ko.md` |
 | 다음에 만들 것, Phase별 통과 조건, 진행 상태 | `docs/ko/06-roadmap.ko.md` |
-| 테스트 전략, 골든 영상 회귀 테스트, 기기 매트릭스 | `docs/ko/07-testing.ko.md` |
+| 테스트 전략, 골든 픽스처 회귀, 브라우저 매트릭스 | `docs/ko/07-testing.ko.md` |
 | 알려진 위험과 대응 | `docs/ko/08-risks.ko.md` |
 | 임상·기술 문헌과 근거의 한계 | `docs/ko/09-references.ko.md` |
 

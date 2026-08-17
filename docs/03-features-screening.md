@@ -1,6 +1,7 @@
 # 03 — Features and Screening Logic
 
-All of this lives in `core/kinematics` (features) and `core/screening` (decision), both pure JVM.
+All of this lives in `src/core/kinematics` (features) and `src/core/screening` (decision), both pure
+TypeScript with no browser dependencies (`docs/01-architecture.md` → layer rule 1).
 
 ## Signals
 
@@ -8,7 +9,7 @@ From the normalized, head-motion-removed, smoothed stream:
 
 - `opening[t]` — opening ratio (see below), the primary 1-D signal used for segmentation
 - `chin[t] = (x, y)` — chin point in the head-fixed anatomical frame; `x` is the lateral axis
-- `t[]` — real frame timestamps in ms (from CameraX, not assumed)
+- `t[]` — real frame timestamps in ms (from the frame callback, not assumed)
 
 ## Cycle segmentation
 
@@ -143,6 +144,6 @@ results and must never be conflated — through the motion path or the questionn
 - An unevaluable criterion 3 always yields `INCONCLUSIVE`, never `LOW_RISK` — assert this over every
   combination of the other two criteria and the motion features.
 - No non-`GOOD` frame appears in any cycle used for features.
-- The same input frames produce byte-identical features across runs (no wall-clock, no map iteration order,
-  no unseeded randomness in `core/kinematics`).
+- The same input frames produce identical features across runs (no `Date.now()`, no object-key iteration
+  order dependence, no unseeded randomness in `src/core/kinematics`).
 - Every emitted result carries a non-null `algorithmVersion` and `modelVersion`.

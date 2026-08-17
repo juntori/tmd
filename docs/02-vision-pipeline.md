@@ -5,45 +5,54 @@ separated and individually inspectable in the dev overlay.
 
 | # | Step | Owner module |
 |---|---|---|
-| 1 | Receive frame — keep only the latest; record its real timestamp and luminance | `core/camera` |
-| 2 | Infer landmarks — Face Landmarker `LIVE_STREAM`, `numFaces = 1` | `core/landmark` |
-| 3 | Quality gate — head pose / gaze / light / tracking / face presence → one state per frame | `core/quality` |
-| 4 | Remove head rigid motion — facial transformation matrix or stable reference points | `core/kinematics` |
-| 5 | Normalize scale — divide by the session scale reference | `core/kinematics` |
-| 6 | Smooth — One Euro filter (or EMA) per tracked point | `core/kinematics` |
-| 7 | Compute features — `GOOD` frames only (defined in `docs/03-features-screening.md`) | `core/kinematics` |
+| 1 | Receive frame — single in-flight inference; record real timestamp and luminance | `src/platform/camera` |
+| 2 | Infer landmarks — Face Landmarker (Web), `VIDEO` mode, `numFaces = 1` | `src/platform/landmarker` |
+| 3 | Quality gate — head pose / gaze / light / tracking / face presence → one state per frame | `src/core/quality` |
+| 4 | Remove head rigid motion — facial transformation matrix or stable reference points | `src/core/kinematics` |
+| 5 | Normalize scale — divide by the session scale reference | `src/core/kinematics` |
+| 6 | Smooth — One Euro filter (or EMA) per tracked point | `src/core/kinematics` |
+| 7 | Compute features — `GOOD` frames only (defined in `docs/03-features-screening.md`) | `src/core/kinematics` |
 
-Steps 3–7 run on plain data, off the Android types — that is why they live in pure-JVM modules.
+Steps 3–7 run on plain data (`FrameSample`), off the browser APIs — that is why they live in pure core.
 
-**Drawing the overlay is a separate branch, not a pipeline step.** Transforming analysis coordinates into
-`PreviewView` coordinates exists so the overlay lines up on screen, and nothing else. Feature math never
+**Drawing the overlay is a separate branch, not a pipeline step.** Mapping landmark coordinates onto the
+on-screen canvas exists so the overlay lines up over the video, and nothing else. Feature math never
 touches display coordinates — from step 4 onward it works in the anatomical frame. Keeping the two apart
 is what stops a change to display mirroring from silently altering measurements. See *Overlay coordinate
 transform* at the end of this document.
 
-## Step 1 — CameraX
+## Step 1 — Camera and frame loop
 
-- `ImageAnalysis` with `STRATEGY_KEEP_ONLY_LATEST`. Never queue frames; a backlog makes velocity wrong.
-- Front camera, `Preview` bound to `PreviewView` in the same use-case group.
-- Target analysis resolution: start at 640×480. Higher costs FPS with little landmark benefit — measure
-  before raising it.
-- Record the actual delivered frame timestamps. **Compute velocity from real timestamps, never from an
-  assumed frame interval** — dropped frames are normal and assuming 33 ms silently distorts speed.
+- `getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } })`.
+  Start at 640×480 — higher costs FPS with little landmark benefit; measure before raising it.
+- Drive the loop with `requestVideoFrameCallback` (falls back to `requestAnimationFrame` where absent).
+  **Keep exactly one inference in flight** — if the landmarker is still busy when a frame arrives, drop
+  the frame and count it. A backlog makes velocity wrong; dropping is normal and honest.
+- Use the callback's media time / `performance.now()` as the frame timestamp. **Compute velocity from
+  real timestamps, never from an assumed frame interval.**
+- Compute the luminance scalar per frame: draw the video downscaled (e.g. 32×32) into an offscreen
+  canvas and average the luma. Cheap, and it keeps `core/quality` free of pixels.
+- getUserMedia requires a **secure context** (HTTPS, or localhost in dev). Camera permission denial is a
+  first-class UI state, not an error dialog.
 
 ## Step 2 — Landmark inference
 
-Face Landmarker configuration lives in one place in `core/landmark`, next to the model file pin:
+Face Landmarker configuration lives in one place in `src/platform/landmarker`, next to the model pin:
 
-- `runningMode = LIVE_STREAM`, `numFaces = 1`, `outputFacialTransformationMatrixes = true`.
-- `outputFaceBlendshapes = false` initially — flipping it on is the Phase 2 blink decision (below).
+- `runningMode: "VIDEO"`, `numFaces: 1`, `outputFacialTransformationMatrixes: true`.
+- `outputFaceBlendshapes: false` initially — flipping it on is the Phase 2 blink decision (below).
 - Detection/tracking confidence thresholds: start at the MediaPipe defaults, record any change here.
-- **Delegate: CPU to start.** GPU is usually faster but per-device driver quirks surface exactly on the
-  mid-range devices we target. Establish the FPS baseline on CPU in Phase 1, measure the GPU delta on the
-  target device, and record the decision and both numbers here.
+- **Delegate: `"GPU"` to start, with automatic fallback to `"CPU"` on initialization failure.** On the
+  web the GPU delegate is WebGL-based and is the commonly exercised path; CPU-WASM is the fallback, not
+  the default (the reverse of the native guidance). Measure both on the target phone in Phase 1 and
+  record the numbers here.
+- The model file `face_landmarker.task` is committed to the repo and served locally — no CDN fetch at
+  runtime. Its SHA-256 is `modelVersion`'s backing value.
 
 ### Landmark indices
 
-`core/landmark` is the only place these appear. Everything downstream uses the named accessor.
+`src/core/types` is the only place these appear. Everything downstream uses the named accessor.
+(The MediaPipe face mesh topology is identical across platforms, so the indices carried over unchanged.)
 
 | Name | Index | Use |
 |---|---|---|
@@ -65,22 +74,21 @@ Face Landmarker configuration lives in one place in `core/landmark`, next to the
 Two cautions:
 
 1. **"R"/"L" here are the subject's anatomical sides**, matching MediaPipe's convention. In a mirrored
-   front-camera preview the subject's right appears on the viewer's left. Never infer a side from screen x.
-2. **Verify every index visually in the Phase 1 dev overlay before trusting it.** Indices are stable in
-   practice but the Face Landmarker task is a Preview-era API; a version bump is a regression risk
-   (`docs/08-risks.md`). The overlay must be able to label an individual point on demand.
+   selfie view the subject's right appears on the viewer's left. Never infer a side from screen x.
+2. **Verify every index visually in the Phase 1 dev overlay before trusting it.** A library or model
+   version bump is a regression risk (`docs/08-risks.md`). The overlay must be able to label an
+   individual point on demand.
 
 MediaPipe's 3D landmarks are **model-estimated surface coordinates from a single camera, not depth-sensor
-millimetres** [T3]. The MVP uses normalized relative values only. If absolute length is ever needed, that
-requires a reference marker or camera calibration — a separate project, not a tweak.
+millimetres** [T3]. The MVP uses normalized relative values only.
 
 ## Step 3 — Quality gate
 
 The gate produces one state per frame. Only `GOOD` frames feed features.
 
-`core/quality` is a **pure JVM module** (`docs/01-architecture.md` → layer rule 1). It takes landmarks,
-head pose, landmark confidence, face size, and a luminance scalar from `core/camera` — all plain numbers.
-That is what lets a stored fixture be re-scored offline under different thresholds.
+`src/core/quality` is a **pure module** (`docs/01-architecture.md` → layer rule 1). It takes landmarks,
+head pose, landmark confidence, face size, and a luminance scalar — all plain numbers. That is what lets
+a stored fixture be re-scored offline under different thresholds.
 
 | State | Trigger | User guidance |
 |---|---|---|
@@ -131,8 +139,8 @@ Procedure:
 
 **Blink detection — open decision, resolve in Phase 2.** Two routes: eyelid-landmark distance (free, uses
 what we already compute) or MediaPipe's `eyeBlink*` blendshapes (simpler and more robust, but requires
-`outputFaceBlendshapes = true`, which costs inference time we may not have at 15 FPS). Implement the
-landmark route first, then measure the FPS delta with blendshapes on the target device and decide from the
+`outputFaceBlendshapes: true`, which costs inference time we may not have at 15 FPS). Implement the
+landmark route first, then measure the FPS delta with blendshapes on the target phone and decide from the
 number. Record the decision and the measured cost here. Blink matters because iris position is
 meaningless during a blink — those frames should be excluded, not read as `LOOK_CENTER`.
 
@@ -168,27 +176,28 @@ reference never silently adapts; the user is told to return to position, or the 
 One Euro filter per tracked point (EMA is acceptable as a first cut). Two hard rules:
 
 - **Identical filter parameters in the app and in offline re-analysis.** Put them in one shared constant
-  in `core/kinematics`. A different filter offline means golden-video regression tests prove nothing.
+  in `src/core/kinematics`. A different filter offline means golden-fixture regression tests prove nothing.
 - Never smooth across a quality-gate gap. Reset the filter when tracking resumes and mark the boundary.
 
 ## Overlay coordinate transform — display branch, and the classic bug source
 
-Analysis coordinates and `PreviewView` display coordinates differ by rotation, crop, and mirroring, so
-landmarks must be transformed with CameraX's own transform information before being drawn [T2].
+MediaPipe returns landmarks normalized to the video frame ([0,1]×[0,1]). The overlay canvas must map
+them to on-screen pixels, accounting for how the video element is fitted and mirrored.
 
-- Use CameraX's view-referenced coordinate support (`ImageAnalysis.Analyzer` target coordinate system +
-  the transform matrix CameraX supplies) rather than hand-rolling a rotation matrix. **Verify the exact
-  API against the CameraX version pinned in the version catalog** — this API has changed across releases.
-- The front camera preview is mirrored. Decide the mirroring convention **once**, write it down here when
-  decided, and apply it in exactly one place. Applying it twice is the most common overlay bug.
-- Feature math must run in a **consistent anatomical frame**, not display space. Pick "subject's left is
-  +x" (or the opposite), state it here, and make deviation signs mean the same thing in every feature,
-  every log, and every export.
+- Match the canvas's backing size to the video's displayed size, and account for `object-fit: cover`
+  cropping when mapping normalized coordinates to canvas pixels. Handle `devicePixelRatio` once.
+- Selfie view is mirrored with CSS (`transform: scaleX(-1)`) on **both** the video and the overlay
+  canvas — mirror in exactly one place, as a display concern. Applying it twice (CSS *and* flipping x in
+  the drawing code) is the most common overlay bug.
+- Feature math must run in a **consistent anatomical frame**, not display space. Convention (decided):
+  **subject's left is +x** — matching the un-mirrored video frame as MediaPipe delivers it. Deviation
+  signs mean the same thing in every feature, every log, and every export; the mirrored *display* never
+  feeds measurement.
 
-**Acceptance check (Phase 1):** hold a printed grid or use a slow head turn — landmarks stay glued to the
-face at every device rotation and in both camera facings, with no offset or inversion.
+**Acceptance check (Phase 1):** the mesh stays glued to the face across window resizes, orientation
+changes, and object-fit cropping, with no offset or inversion — verified on desktop and on a phone.
 
-## Dev overlay requirements (`feature/devtools`)
+## Dev overlay requirements (`src/features/devtools`)
 
 The Phase 1 deliverable. It must show, toggleable:
 

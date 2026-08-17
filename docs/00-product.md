@@ -56,7 +56,7 @@ something could not be measured — through either path.
 - "근육성 TMD와 관련될 수 있는 통증 패턴이 확인되었고, 하악 운동 이상이 함께 관찰되었습니다."
 - "이 결과는 진단이 아니며, 정확한 평가는 치과·구강내과 진료가 필요합니다."
 
-All result strings live in `strings.xml` under the `result_` prefix so they can be reviewed as a set.
+All result strings live in `src/strings/ko.ts` under the `result_` prefix so they can be reviewed as a set.
 Adding a `result_*` string is a change that requires re-reading this section.
 
 ### `MOVEMENT_ASYMMETRY_ONLY` needs context, not just the finding

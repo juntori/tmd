@@ -23,12 +23,12 @@
 
 ## 기술
 
-- **[T1]** Android Developers. *Kotlin and Android / Kotlin-first approach.*
-- **[T2]** Android Developers. *CameraX overview, Image analysis, Transform output.*
-- **[T3]** Google AI Edge. *MediaPipe Face Landmarker for Android* — 478 랜드마크, blendshape,
-  변환행렬, `LIVE_STREAM`.
-- **[T4]** Android Developers. *Compose UI Architecture and Guide to App Architecture.*
-- **[T5]** Spring. *Spring Boot 4.1.0 project page and system requirements* (Java 17+).
+- **[T1]** *(폐기 — Android Kotlin 참고자료. 2026-08-18 웹으로 플랫폼 수정)*
+- **[T2]** MDN. *MediaDevices.getUserMedia, 보안 컨텍스트, HTMLVideoElement.requestVideoFrameCallback.*
+- **[T3]** Google AI Edge. *MediaPipe Face Landmarker for **Web/JS*** — 동일한 478 랜드마크, blendshape,
+  변환행렬. GPU/CPU delegate의 WASM 런타임.
+- **[T4]** *(폐기 — Compose/Android 아키텍처 참고자료. 2026-08-18 웹으로 플랫폼 수정)*
+- **[T5]** Spring. *Spring Boot 4.1.0 project page and system requirements* (Java 17+). 선택적 서버 전용.
 
 ## 에셋
 

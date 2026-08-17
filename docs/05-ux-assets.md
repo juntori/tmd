@@ -7,7 +7,7 @@
    →  5 Open/close ×5  →  6 Max comfortable opening + familiar-pain question  →  7 Result
 ```
 
-(`feature/devtools` sits outside this flow, reachable from a debug entry point.)
+(`src/features/devtools` sits outside this flow, reachable from a debug entry point.)
 
 | Screen | Must do | Done when |
 |---|---|---|
@@ -56,11 +56,11 @@ Validate this in Phase 5 by comparing feature distributions with and without the
 
 ## Assets
 
-- 2D first. Buttons, gauges, characters, trail effects as SVG/PNG, animated in Compose.
-- The face mesh is **not** an image asset — it is drawn live from landmarks on `Canvas`.
+- 2D first. Buttons, gauges, characters, trail effects as SVG/PNG, animated with CSS and canvas.
+- The face mesh is **not** an image asset — it is drawn live from landmarks on `<canvas>`.
 - Authoring tools: Figma or Inkscape for vector UI. Blender only if 3D is ever needed (not in the MVP).
-- Colors, stroke weights, and character styling go through **design tokens** in `core/designsystem` so the
-  clinical skin and the game skin can be switched without touching feature code.
+- Colors, stroke weights, and character styling go through **design tokens** (CSS custom properties in
+  one theme file) so the clinical skin and the game skin can be switched without touching feature code.
 
 ### Free assets suitable for the MVP
 

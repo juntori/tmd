@@ -2,7 +2,8 @@
 
 > 사람 확인용 한국어 번역본입니다. 기준은 영문 `docs/03-features-screening.md`입니다.
 
-이 내용은 전부 `core/kinematics`(특징)와 `core/screening`(판정)에 있으며, 둘 다 순수 JVM입니다.
+이 내용은 전부 `src/core/kinematics`(특징)와 `src/core/screening`(판정)에 있으며, 둘 다 브라우저
+의존성이 없는 순수 TypeScript입니다(`docs/ko/01-architecture.ko.md` → 레이어 규칙 1).
 
 ## 신호
 
@@ -10,7 +11,7 @@
 
 - `opening[t]` — 개구비 (아래 참조). 사이클 분리에 쓰는 주 1차원 신호
 - `chin[t] = (x, y)` — 머리 고정 해부학 기준계의 턱 점. `x`가 좌우 축
-- `t[]` — 실제 프레임 타임스탬프(ms). CameraX에서 받은 값이며 가정값이 아님
+- `t[]` — 실제 프레임 타임스탬프(ms). 프레임 콜백에서 받은 값이며 가정값이 아님
 
 ## 사이클 분리
 
@@ -138,6 +139,6 @@ MVP의 `feature_score`는 단순하고 들여다볼 수 있는 조합입니다 �
 - 3번 조건이 평가 불가이면 항상 `INCONCLUSIVE`이며 절대 `LOW_RISK`가 아니다 — 나머지 두 조건과 운동
   특징의 모든 조합에 대해 단언한다.
 - 특징에 사용된 어떤 사이클에도 `GOOD`이 아닌 프레임이 포함되지 않는다.
-- 같은 입력 프레임은 실행할 때마다 완전히 동일한 특징을 만든다 (`core/kinematics`에 wall-clock,
-  맵 순회 순서 의존, 시드 없는 난수가 없다).
+- 같은 입력 프레임은 실행할 때마다 완전히 동일한 특징을 만든다 (`src/core/kinematics`에 `Date.now()`,
+  객체 키 순회 순서 의존, 시드 없는 난수가 없다).
 - 산출되는 모든 결과에 null이 아닌 `algorithmVersion`과 `modelVersion`이 있다.

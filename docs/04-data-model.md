@@ -12,12 +12,12 @@
 
 Local-first: nothing leaves the device unless the user consents to research participation.
 
-## Room entities (shape, not final DDL)
+## IndexedDB entities (shape, not final schema)
 
 ```
 Session
   id, startedAt, completedAt, algorithmVersion, modelVersion,
-  appVersion, deviceModel, osVersion, resultState, consentResearch
+  appVersion, deviceInfo (user agent, screen, browser), resultState, consentResearch
 
 QuestionnaireResponse
   sessionId, recentPain, painModifiedByJawUse, familiarPainOnOpening,
@@ -53,7 +53,7 @@ write a new derived record referencing the original.
 
 ## Export
 
-`feature/devtools` and the research path both write the same structures:
+`src/features/devtools` and the research path both write the same structures:
 
 - **JSON** — one object per session: session meta, quality summary, questionnaire, cycles, feature vector,
   result. This is the golden-video regression fixture format (`docs/07-testing.md`).
