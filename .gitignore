@@ -16,3 +16,4 @@ coverage/
 # Capture data — never commit real session data or video
 /data/sessions/
 /data/video/
+public/mediapipe/

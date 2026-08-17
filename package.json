@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "check:core": "tsc --noEmit -p tsconfig.core.json",
     "lint": "eslint src tools",
-    "replay": "node tools/replay/replay.mjs"
+    "replay": "node tools/replay/replay.mjs",
+    "postinstall": "node scripts/copy-mediapipe-wasm.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "1.0.1",
