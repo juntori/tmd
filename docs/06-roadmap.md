@@ -14,7 +14,7 @@ status column as pending even when the code is done.
 |---|---|---|---|
 | 0 | Web project scaffold | Build + tests + core purity check pass; boundary enforced | ☑ **done 2026-08-18** — fence proven by negative test |
 | 1 | Camera + mesh demo | 478 points + mesh + head axes + FPS overlay; transform math unit-tested; **[device]** mesh glued on a real face | ☑ **code done 2026-08-18** — model init + no-camera state verified in browser; **[device] pending**: real-face mesh check, GPU/CPU FPS numbers, index visual verification, head-pose axis signs |
-| 2 | Quality gate | 6 states, priority, hysteresis — all unit-tested; recording only from `GOOD`; **[device]** blink/delegate FPS measured | ☐ not started |
+| 2 | Quality gate | 6 states, priority, hysteresis — all unit-tested; recording only from `GOOD`; **[device]** blink/delegate FPS measured | ☑ **code done 2026-08-18** — gate fully unit-tested (priority·hysteresis·dwell·drift·blink·counting·determinism); **[device] pending**: blendshape FPS measurement, guidance stability on a phone |
 | 3 | Motion measurement | Cycle segmentation + all features; synthetic-signal tests; determinism test; golden fixtures | ☐ not started |
 | 4 | Symptom screening | Gate with UNKNOWN, 4 states + INCONCLUSIVE; invariants proven exhaustively by test | ☐ not started |
 | 5 | Game UX | Center line, gauge, rhythm, character; target/judging math unit-tested; **[users]** completion-rate A/B | ☐ not started |

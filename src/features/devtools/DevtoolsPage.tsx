@@ -5,6 +5,16 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { FrameSample } from "../../core/types";
+import {
+  calibrateGazeCenter,
+  createQualityGate,
+  DEFAULT_THRESHOLDS,
+  relativeIris,
+  type DropCounts,
+  type GazeSample,
+  type QualityGateConfig,
+  type QualityState,
+} from "../../core/quality";
 import { ko } from "../../strings/ko";
 import { createCameraController, type CameraState } from "../../platform/camera";
 import { createLandmarker, TESSELATION, MODEL_VERSION, type Landmarker } from "../../platform/landmarker";
@@ -34,12 +44,25 @@ export default function DevtoolsPage() {
   const [showMesh, setShowMesh] = useState(true);
   const [labelIndex, setLabelIndex] = useState<string>("");
   const [hud, setHud] = useState({ fps: 0, processed: 0, droppedBusy: 0, yaw: 0, pitch: 0, roll: 0, face: false });
+  const [quality, setQuality] = useState<{ state: QualityState; drops: DropCounts; calibrated: boolean }>({
+    state: "GOOD",
+    drops: { FACE_LOST: 0, LOW_LIGHT: 0, TRACKING_UNSTABLE: 0, HEAD_TILT: 0, LOOK_CENTER: 0 },
+    calibrated: false,
+  });
   const samplesRef = useRef<FrameSample[]>([]);
   const trailRef = useRef<{ x: number; y: number }[]>([]);
   const showMeshRef = useRef(showMesh);
   const labelIndexRef = useRef(labelIndex);
   showMeshRef.current = showMesh;
   labelIndexRef.current = labelIndex;
+  // Gate config is mutated in place (calibration); the gate reads it per call.
+  const gateConfigRef = useRef<QualityGateConfig>({
+    thresholds: DEFAULT_THRESHOLDS,
+    scaleReference: null,
+    gazeCenter: null,
+  });
+  const gateRef = useRef(createQualityGate(gateConfigRef.current));
+  const calibFramesRef = useRef<GazeSample[] | null>(null);
 
   useEffect(() => {
     let landmarker: Landmarker | null = null;
@@ -61,6 +84,14 @@ export default function DevtoolsPage() {
         const video = videoRef.current;
         const { sample, allLandmarks } = landmarker.detect(video, tMs, luminance);
 
+        const qState = gateRef.current.next(sample);
+        if (sample.faceDetected && calibFramesRef.current) {
+          calibFramesRef.current.push(relativeIris(sample.points));
+          if (calibFramesRef.current.length >= 30) {
+            gateConfigRef.current.gazeCenter = calibrateGazeCenter(calibFramesRef.current);
+            calibFramesRef.current = null;
+          }
+        }
         samplesRef.current.push(sample);
         if (samplesRef.current.length > 600) samplesRef.current.shift();
         if (sample.faceDetected) {
@@ -88,6 +119,11 @@ export default function DevtoolsPage() {
           pitch: Math.round(sample.headPose?.pitchDeg ?? 0),
           roll: Math.round(sample.headPose?.rollDeg ?? 0),
           face: sample.faceDetected,
+        });
+        setQuality({
+          state: qState,
+          drops: { ...gateRef.current.dropCounts },
+          calibrated: gateConfigRef.current.gazeCenter !== null,
         });
       });
 
@@ -144,10 +180,23 @@ export default function DevtoolsPage() {
           yaw {hud.yaw}° pitch {hud.pitch}° roll {hud.roll}°
         </span>
       </div>
+      <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginTop: "0.25rem", fontSize: 14 }}>
+        <span>
+          quality <strong>{quality.state}</strong>
+          {quality.state !== "GOOD" && <> — {qualityGuidance(quality.state)}</>}
+        </span>
+        <span style={{ color: "#888" }}>
+          drops FL:{quality.drops.FACE_LOST} LL:{quality.drops.LOW_LIGHT} TU:{quality.drops.TRACKING_UNSTABLE}{" "}
+          HT:{quality.drops.HEAD_TILT} LC:{quality.drops.LOOK_CENTER}
+        </span>
+      </div>
       <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginTop: "0.5rem", fontSize: 14 }}>
         <label>
           <input type="checkbox" checked={showMesh} onChange={(e) => setShowMesh(e.target.checked)} /> full mesh
         </label>
+        <button onClick={() => (calibFramesRef.current = [])}>
+          {quality.calibrated ? "recalibrate gaze" : "calibrate gaze (look center)"}
+        </button>
         <label>
           label index{" "}
           <input
@@ -162,6 +211,23 @@ export default function DevtoolsPage() {
       <p style={{ fontSize: 12, color: "#666" }}>model: {MODEL_VERSION}</p>
     </div>
   );
+}
+
+function qualityGuidance(state: QualityState): string {
+  switch (state) {
+    case "FACE_LOST":
+      return ko.quality_face_lost;
+    case "LOW_LIGHT":
+      return ko.quality_low_light;
+    case "TRACKING_UNSTABLE":
+      return ko.quality_tracking_unstable;
+    case "HEAD_TILT":
+      return ko.quality_head_tilt;
+    case "LOOK_CENTER":
+      return ko.quality_look_center;
+    case "GOOD":
+      return "";
+  }
 }
 
 function StatusLine({ status }: { status: Status }) {

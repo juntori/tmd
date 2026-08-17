@@ -21,6 +21,11 @@ export const LANDMARK_INDEX = {
   eyeInnerR: 133,
   eyeInnerL: 362,
   eyeOuterL: 263,
+  /** Upper/lower lids — eye box vertical extent and blink detection (Phase 2). */
+  eyeUpperR: 159,
+  eyeLowerR: 145,
+  eyeUpperL: 386,
+  eyeLowerL: 374,
   irisCenterR: 468,
   irisCenterL: 473,
   faceEdgeR: 234,

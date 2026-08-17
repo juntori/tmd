@@ -1,30 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { distance2, faceWidth, interOcularDistance, lipOpening, midlineX } from "./geometry";
-import type { NamedPoints, Point3 } from "../types";
-import { LANDMARK_NAMES } from "../types";
-
-const p = (x: number, y: number, z = 0): Point3 => ({ x, y, z });
-
-/** Symmetric synthetic face; overrides let each test perturb exactly what it asserts on. */
-function syntheticFace(overrides: Partial<Record<keyof NamedPoints, Point3>> = {}): NamedPoints {
-  const base: Record<string, Point3> = {};
-  for (const name of LANDMARK_NAMES) base[name] = p(0.5, 0.5);
-  Object.assign(base, {
-    foreheadTop: p(0.5, 0.2),
-    noseBridge: p(0.5, 0.35),
-    noseTip: p(0.5, 0.45),
-    eyeOuterR: p(0.38, 0.35),
-    eyeInnerR: p(0.45, 0.35),
-    eyeInnerL: p(0.55, 0.35),
-    eyeOuterL: p(0.62, 0.35),
-    faceEdgeR: p(0.3, 0.5),
-    faceEdgeL: p(0.7, 0.5),
-    upperLipInner: p(0.5, 0.62),
-    lowerLipInner: p(0.5, 0.66),
-    chinTip: p(0.5, 0.78),
-  } satisfies Partial<Record<keyof NamedPoints, Point3>>);
-  return { ...base, ...overrides } as NamedPoints;
-}
+import { p, syntheticFace } from "../testing/synthetic";
 
 describe("distance2", () => {
   it("is the planar euclidean distance and ignores z", () => {

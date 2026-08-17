@@ -67,6 +67,8 @@ Face Landmarker configuration lives in one place in `src/platform/landmarker`, n
 | `jawAngleR` / `jawAngleL` | 58 / 288 | Jawline points — dev-overlay emphasis, visual check of head turn vs jaw deviation |
 | `eyeOuterR` / `eyeInnerR` | 33 / 133 | Subject's right eye box, inter-ocular distance |
 | `eyeInnerL` / `eyeOuterL` | 362 / 263 | Subject's left eye box |
+| `eyeUpperR` / `eyeLowerR` | 159 / 145 | Right lids — eye box vertical extent, blink |
+| `eyeUpperL` / `eyeLowerL` | 386 / 374 | Left lids — eye box vertical extent, blink |
 | `irisCenterR` | 468 | Gaze QC |
 | `irisCenterL` | 473 | Gaze QC |
 | `faceEdgeR` / `faceEdgeL` | 234 / 454 | Face width (scale normalization) |

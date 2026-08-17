@@ -66,6 +66,8 @@ Face Landmarker 설정은 `src/platform/landmarker` 안의 한 곳에, 모델 �
 | `jawAngleR` / `jawAngleL` | 58 / 288 | 턱선 점 — 개발 오버레이 강조, 머리 회전 vs 턱 편위 육안 구분용 |
 | `eyeOuterR` / `eyeInnerR` | 33 / 133 | 피검자 오른쪽 eye box, 양 눈 사이 거리 |
 | `eyeInnerL` / `eyeOuterL` | 362 / 263 | 피검자 왼쪽 eye box |
+| `eyeUpperR` / `eyeLowerR` | 159 / 145 | 오른쪽 눈꺼풀 — eye box 수직 범위, 깜빡임 |
+| `eyeUpperL` / `eyeLowerL` | 386 / 374 | 왼쪽 눈꺼풀 — eye box 수직 범위, 깜빡임 |
 | `irisCenterR` | 468 | 시선 품질관리 |
 | `irisCenterL` | 473 | 시선 품질관리 |
 | `faceEdgeR` / `faceEdgeL` | 234 / 454 | 얼굴 폭 (스케일 정규화) |
