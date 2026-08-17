@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Claude Code personal overrides
+.claude/settings.local.json
+
+# Capture data — never commit real session data or video
+/data/sessions/
+/data/video/
